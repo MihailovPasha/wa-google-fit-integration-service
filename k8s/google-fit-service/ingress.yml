@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: google-fit-service-ingress
+  namespace: lissa-fit
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: lissa-fit.google-fit.com
+      http:
+        paths:
+          - path: /v1/google-fit(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: google-fit-service
+                port:
+                  number: 80
+          - path: /v1/oauth(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: google-fit-service
+                port:
+                  number: 80
+          - path: /v1/internal/google-fit(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: google-fit-service
+                port:
+                  number: 80
